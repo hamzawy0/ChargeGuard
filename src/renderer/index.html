@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChargeGuard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Custom Titlebar -->
+  <header class="titlebar">
+    <div class="titlebar-brand">
+      <div class="brand-logo">⚡</div>
+      <span class="brand-name" data-i18n="appName">ChargeGuard</span>
+      <span id="headerModePill" class="mode-pill">...</span>
+      <div class="tasks-pill-wrap">
+        <button id="bgTaskPill" class="pill-btn active" style="display:none;padding:3px 10px;font-size:11px;">⏳ ...</button>
+      </div>
+    </div>
+    <div class="titlebar-actions">
+      <button id="btnCmdPalette" class="pill-btn" title="Quick Search">🔍 Ctrl+K</button>
+      <button id="btnToggleWidget" class="pill-btn" data-i18n="widgetBtn">الويدجيت</button>
+      <button id="btnToggleLang" class="pill-btn" data-i18n="langBtn">EN</button>
+      <button id="btnMin" class="win-btn" title="Minimize">─</button>
+      <button id="btnClose" class="win-btn close" title="Close">✕</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="nav-group-label" data-i18n="navGroupBattery">البطارية والطاقة</div>
+      <button class="nav-item active" data-tab="dashboard">
+        <span class="nav-icon">🔋</span>
+        <span data-i18n="navDashboard">الشحن والبطارية</span>
+      </button>
+      <button class="nav-item" data-tab="history">
+        <span class="nav-icon">📊</span>
+        <span data-i18n="navHistory">سجل البطارية</span>
+      </button>
+
+      <div class="nav-group-label" data-i18n="navGroupCare">صيانة وتسريع اللاب</div>
+      <button class="nav-item" data-tab="health">
+        <span class="nav-icon">🩺</span>
+        <span data-i18n="navHealth">الفحص الشامل</span>
+      </button>
+      <button class="nav-item" data-tab="cleaner">
+        <span class="nav-icon">🚀</span>
+        <span data-i18n="navCleaner">التنظيف والرامات</span>
+      </button>
+      <button class="nav-item" data-tab="duplicates">
+        <span class="nav-icon">🗂️</span>
+        <span data-i18n="navDuplicates">الملفات المكررة</span>
+      </button>
+      <button class="nav-item" data-tab="network">
+        <span class="nav-icon">🌐</span>
+        <span data-i18n="navNetwork">استهلاك الإنترنت</span>
+      </button>
+      <button class="nav-item" data-tab="disks">
+        <span class="nav-icon">💿</span>
+        <span data-i18n="navDisks">الهاردات وإسطوانة الإصلاح</span>
+      </button>
+      <button class="nav-item" data-tab="control">
+        <span class="nav-icon">⚡</span>
+        <span data-i18n="navControl">التحكم السريع والأداء</span>
+      </button>
+      <button class="nav-item" data-tab="diagnostics">
+        <span class="nav-icon">🔍</span>
+        <span data-i18n="navDiagnostics">التشخيص والأمان</span>
+      </button>
+      <button class="nav-item" data-tab="repair">
+        <span class="nav-icon">🛠️</span>
+        <span data-i18n="navRepair">إصلاح الويندوز</span>
+      </button>
+      <button class="nav-item" data-tab="updates">
+        <span class="nav-icon">📦</span>
+        <span data-i18n="navUpdates">البرامج والدرايفرات</span>
+      </button>
+
+      <div class="nav-group-label" data-i18n="navGroupSystem">النظام</div>
+      <button class="nav-item" data-tab="widgets">
+        <span class="nav-icon">✨</span>
+        <span data-i18n="navWidgets">معرض الويدجيت (10)</span>
+      </button>
+      <button class="nav-item" data-tab="compat">
+        <span class="nav-icon">🛡️</span>
+        <span data-i18n="navCompat">فحص التوافق</span>
+      </button>
+      <button class="nav-item" data-tab="settings">
+        <span class="nav-icon">⚙️</span>
+        <span data-i18n="navSettings">الإعدادات والتحديثات</span>
+      </button>
+
+      <div class="sidebar-footer">
+        <div id="sidebarDevice" style="font-weight:700;color:#e2e8f0;margin-bottom:3px;">...</div>
+        <div id="sidebarVersion">v1.0.0</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- DASHBOARD TAB -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <!-- Prominent Hardware Driver Warning Banner when Dell needs cctk -->
+        <div id="dashDriverBanner" class="verdict-banner needs_driver" style="display:none;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:240px;">
+              <div class="verdict-title" style="font-size:14.5px;" data-i18n="dashDriverBannerTitle"></div>
+              <div class="verdict-desc" style="font-size:12px;margin-top:4px;" data-i18n="dashDriverBannerDesc"></div>
+            </div>
+            <button id="btnDashAutoInstall" class="primary-btn" style="width:auto;padding:10px 16px;font-size:12.5px;" data-i18n="autoInstallDriverBtn"></button>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- Left: Battery Gauge -->
+          <div class="card gauge-card">
+            <div class="gauge-wrap">
+              <svg class="gauge-svg" viewBox="0 0 200 200">
+                <defs>
+                  <linearGradient id="cgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#10b981" />
+                    <stop offset="100%" stop-color="#06b6d4" />
+                  </linearGradient>
+                </defs>
+                <circle class="gauge-track" cx="100" cy="100" r="84" />
+                <circle id="gaugeRing" class="gauge-progress" cx="100" cy="100" r="84"
+                  stroke-dasharray="527.79" stroke-dashoffset="527.79" />
+              </svg>
+              <div class="gauge-center">
+                <div id="gaugeIcon" class="gauge-icon">⚡</div>
+                <div id="gaugePct" class="gauge-pct">--%</div>
+                <div id="gaugeSub" class="gauge-sub">...</div>
+              </div>
+            </div>
+
+            <div class="stats-mini-grid">
+              <div class="mini-stat">
+                <div class="mini-stat-label" data-i18n="healthLabel">صحة البطارية</div>
+                <div id="statHealth" class="mini-stat-value">--</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-label" data-i18n="powerLabel">الطاقة الحالية</div>
+                <div id="statRate" class="mini-stat-value">--</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-label" data-i18n="voltageLabel">الجهد</div>
+                <div id="statVoltage" class="mini-stat-value">--</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-label" data-i18n="modeLabel">وضع التحكم</div>
+                <div id="statMode" class="mini-stat-value">--</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Controls -->
+          <div class="controls-col">
+            <!-- Master Switch -->
+            <div id="masterCard" class="card master-card">
+              <div>
+                <div class="master-title" data-i18n="masterTitle">التحكم في الشحن</div>
+                <div id="masterSub" class="master-sub">...</div>
+              </div>
+              <label class="switch">
+                <input id="masterToggle" type="checkbox" checked />
+                <span class="slider-toggle"></span>
+              </label>
+            </div>
+
+            <!-- Thresholds Card -->
+            <div class="card">
+              <div class="section-head">
+                <div class="section-title" data-i18n="limitsTitle">نسب الشحن المخصصة</div>
+                <div id="rangeSummary" style="font-size:13px;font-weight:800;color:#6ee7b7;">50% — 80%</div>
+              </div>
+
+              <div class="range-visual">
+                <div id="rangeFill" class="range-fill" style="left:50%;width:30%;"></div>
+              </div>
+
+              <!-- Min Limit -->
+              <div class="limit-row">
+                <div class="limit-header">
+                  <div>
+                    <div class="limit-label" data-i18n="minLabel">بداية الشحن (الحد الأدنى)</div>
+                    <div class="limit-hint" data-i18n="minHint">يبدأ الشحن عندما تقل البطارية عن هذه النسبة</div>
+                  </div>
+                  <div class="stepper">
+                    <button id="minDec" class="step-btn">-</button>
+                    <span id="minVal" class="limit-val">50%</span>
+                    <button id="minInc" class="step-btn">+</button>
+                  </div>
+                </div>
+                <input id="minSlider" type="range" min="15" max="95" value="50" />
+              </div>
+
+              <!-- Max Limit -->
+              <div class="limit-row">
+                <div class="limit-header">
+                  <div>
+                    <div class="limit-label" data-i18n="maxLabel">إيقاف الشحن (الحد الأقصى)</div>
+                    <div class="limit-hint" data-i18n="maxHint">يتوقف الشحن عند وصول البطارية لهذه النسبة</div>
+                  </div>
+                  <div class="stepper">
+                    <button id="maxDec" class="step-btn">-</button>
+                    <span id="maxVal" class="limit-val">80%</span>
+                    <button id="maxInc" class="step-btn">+</button>
+                  </div>
+                </div>
+                <input id="maxSlider" type="range" min="25" max="100" value="80" />
+              </div>
+
+              <!-- Presets -->
+              <div class="presets-row">
+                <button class="preset-btn" data-min="50" data-max="80">
+                  <span class="preset-name" data-i18n="presetMaxLife">أقصى عمر</span>
+                  <span class="preset-range">50% – 80%</span>
+                </button>
+                <button class="preset-btn" data-min="60" data-max="85">
+                  <span class="preset-name" data-i18n="presetBalanced">متوازن</span>
+                  <span class="preset-range">60% – 85%</span>
+                </button>
+                <button class="preset-btn" data-min="80" data-max="95">
+                  <span class="preset-name" data-i18n="presetTravel">سفر</span>
+                  <span class="preset-range">80% – 95%</span>
+                </button>
+                <button class="preset-btn" data-min="95" data-max="100" data-full="true">
+                  <span class="preset-name" data-i18n="presetFull">شحن كامل</span>
+                  <span class="preset-range">100%</span>
+                </button>
+              </div>
+
+              <button id="btnApplyLimits" class="primary-btn" data-i18n="applyBtn">تطبيق الإعدادات الآن</button>
+
+              <div id="dellNote" class="hint-box" style="display:none;" data-i18n="dellConstraintNote"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTORY TAB -->
+      <section id="tab-history" class="tab-panel">
+        <div class="section-head" style="margin-bottom:14px;">
+          <div>
+            <div class="section-title" style="font-size:18px;" data-i18n="historyTitle">سجل أحداث البطارية والطاقة</div>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;" data-i18n="historySubtitle"></div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button id="btnRefreshHistory" class="secondary-btn" data-i18n="historyRefresh">تحديث السجل</button>
+            <button id="btnClearHistory" class="pill-btn" data-i18n="historyClear">مسح سجل التطبيق</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <div class="section-title" style="font-size:13.5px;margin-bottom:10px;" data-i18n="historyChartTitle">منحنى نسبة البطارية</div>
+          <div id="historyChartBox" class="chart-box">
+            <span style="font-size:12px;color:var(--text-muted);" data-i18n="historyChartEmpty"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="filter-bar" style="margin-top:0;">
+            <button class="pill-btn active" data-hfilter="all" data-i18n="filterAll">الكل</button>
+            <button class="pill-btn" data-hfilter="windows" data-i18n="filterWindows">سجل طاقة الويندوز</button>
+            <button class="pill-btn" data-hfilter="app" data-i18n="filterApp">سجل التطبيق</button>
+          </div>
+          <div id="timelineList" class="timeline-list"></div>
+        </div>
+      </section>
+
+      <!-- HEALTH CHECK TAB (1-CLICK FULL SCAN & FIX) -->
+      <section id="tab-health" class="tab-panel">
+        <div class="section-head" style="margin-bottom:14px;">
+          <div>
+            <div class="section-title" style="font-size:18px;" data-i18n="healthTitle"></div>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;" data-i18n="healthSubtitle"></div>
+          </div>
+        </div>
+
+        <div class="card health-hero">
+          <div style="display:flex;align-items:center;gap:16px;flex:1;min-width:240px;">
+            <div class="health-score-badge" id="healthScoreBadge">
+              <div class="health-score-num" id="healthScoreNum">--</div>
+              <div class="health-score-lbl" data-i18n="healthScoreLabel"></div>
+            </div>
+            <div>
+              <div id="healthHeadline" style="font-size:16px;font-weight:800;">...</div>
+              <div id="healthSummary" style="font-size:12.5px;color:var(--text-muted);margin-top:4px;"></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button id="btnHealthScan" class="secondary-btn" data-i18n="btnHealthScan"></button>
+            <button id="btnFixAll" class="primary-btn" style="width:auto;padding:11px 20px;" data-i18n="btnFixAll"></button>
+          </div>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric-card">
+            <div class="metric-top"><span>CPU</span><span id="hCpuVal">--%</span></div>
+            <div class="progress-bar"><div id="hCpuBar" class="progress-fill" style="width:0%"></div></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-top"><span>RAM</span><span id="hRamVal">--</span></div>
+            <div class="progress-bar"><div id="hRamBar" class="progress-fill" style="width:0%"></div></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-top"><span>Disk C:</span><span id="hDiskVal">--</span></div>
+            <div class="progress-bar"><div id="hDiskBar" class="progress-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <div class="section-title" style="margin-bottom:10px;" data-i18n="healthIssuesTitle"></div>
+          <div id="healthIssuesList" class="timeline-list" style="max-height:230px;"></div>
+
+          <!-- Interactive Issue Info Panel -->
+          <div id="issueInfoPanel" class="issue-info-panel" style="display:none;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;">
+              <div id="issueInfoTitle" style="font-size:13.5px;font-weight:800;color:#6ee7b7;"></div>
+              <button id="btnCloseIssueInfo" class="w-icon-btn">✕</button>
+            </div>
+            <div id="issueInfoBody" style="font-size:12.5px;color:#e2e8f0;line-height:1.65;white-space:pre-line;"></div>
+          </div>
+        </div>
+
+        <!-- Solved Issues / Fix Log -->
+        <div class="card">
+          <div class="section-head" style="margin-bottom:10px;">
+            <div class="section-title" data-i18n="fixLogTitle"></div>
+            <button id="btnClearFixLog" class="pill-btn" data-i18n="btnClearFixLog"></button>
+          </div>
+          <div id="fixLogList" class="timeline-list" style="max-height:210px;"></div>
+        </div>
+      </section>
+
+      <!-- CLEANER & RAM BOOSTER TAB -->
+      <section id="tab-cleaner" class="tab-panel">
+        <div class="section-head" style="margin-bottom:14px;">
+          <div>
+            <div class="section-title" style="font-size:18px;" data-i18n="cleanerTitle"></div>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;" data-i18n="cleanerSubtitle"></div>
+          </div>
+        </div>
+
+        <!-- Fan & Thermal Turbo Control -->
+        <div class="card" style="margin-bottom:14px;">
+          <div class="section-head" style="margin-bottom:10px;">
+            <div class="section-title" data-i18n="fanSectionTitle"></div>
+            <span id="cleanerTempBadge" class="mode-pill">🌡️ --°C</span>
+          </div>
+          <div class="speedup-grid">
+            <button class="secondary-btn fan-btn" data-fan="turbo" data-i18n="fanTurbo"></button>
+            <button class="secondary-btn fan-btn" data-fan="cool" data-i18n="fanCool"></button>
+            <button class="secondary-btn fan-btn" data-fan="balanced" data-i18n="fanBalanced"></button>
+            <button class="secondary-btn fan-btn" data-fan="quiet" data-i18n="fanQuiet"></button>
+          </div>
+        </div>
+
+        <!-- Speedup quick actions -->
+        <div class="card" style="margin-bottom:14px;">
+          <div class="section-title" style="margin-bottom:10px;" data-i18n="speedupTitle"></div>
+          <div class="speedup-grid">
+            <button class="secondary-btn" data-speedup="clear_ram" data-i18n="btnClearRam"></button>
+            <button class="secondary-btn" data-speedup="flush_dns" data-i18n="btnFlushDns"></button>
+            <button class="secondary-btn" data-speedup="power_high" data-i18n="btnPowerHigh"></button>
+            <button class="secondary-btn" data-speedup="power_balanced" data-i18n="btnPowerBal"></button>
+          </div>
+        </div>
+
+        <!-- Junk Cleaner -->
+        <div class="card" style="margin-bottom:14px;">
+          <div class="section-head">
+            <div class="section-title" data-i18n="junkSectionTitle"></div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span id="junkTotalBadge" style="font-size:13px;font-weight:800;color:#fcd34d;">0 MB</span>
+              <button id="btnScanJunk" class="secondary-btn" data-i18n="btnScanJunk"></button>
+              <button id="btnCleanJunk" class="primary-btn" style="width:auto;padding:9px 16px;" data-i18n="btnCleanJunk"></button>
+            </div>
+          </div>
+          <div id="junkList" class="junk-list"></div>
+        </div>
+
+        <!-- RAM Processes Manager -->
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <div class="section-title" data-i18n="ramSectionTitle"></div>
+              <div id="ramHeaderMeta" style="font-size:12px;color:var(--text-muted);margin-top:2px;">...</div>
+            </div>
+            <button id="btnRefreshRam" class="secondary-btn" data-i18n="btnRefreshRam"></button>
+          </div>
+          <div id="procList" class="proc-list"></div>
+        </div>
+      </section>
+
+      <!-- DUPLICATES FINDER TAB -->
+      <section id="tab-duplicates" class="tab-panel">
+        <div class="section-head" style="margin-bottom:14px;">
+          <div>
+            <div class="section-title" style="font-size:18px;" data-i18n="dupTitle"></div>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;" data-i18n="dupSubtitle"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <div class="dup-picker-grid">
+            <div>
+              <div class="limit-label" data-i18n="dupPathALabel"></div>
+              <div class="dup-input-row">
+                <input id="dupPathA" class="text-input" placeholder="D:\" />
+                <button id="btnPickA" class="secondary-btn" style="padding:7px 12px;font-size:12px;" data-i18n="btnBrowse"></button>
+              </div>
+              <div id="driveChipsA" class="drive-chips"></div>
+            </div>
+            <div>
+              <div class="limit-label" data-i18n="dupPathBLabel"></div>
+              <div class="dup-input-row">
+                <input id="dupPathB" class="text-input" placeholder="D:\Backup" />
+                <button id="btnPickB" class="secondary-btn" style="padding:7px 12px;font-size:12px;" data-i18n="btnBrowse"></button>
+              </div>
+              <div id="driveChipsB" class="drive-chips"></div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button id="btnDupScan" class="primary-btn" style="width:auto;padding:10px 20px;" data-i18n="btnDupScan"></button>
+            <button id="btnDupCancel" class="danger-btn" style="display:none;padding:10px 14px;" data-i18n="btnDupCancel"></button>
+            <span id="dupStatsSummary" style="font-size:12.5px;color:#6ee7b7;font-weight:700;"></span>
+          </div>
+        </div>
+
+        <div id="dupActionBar" class="card" style="display:none;margin-bottom:14px;padding:12px 16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <button id="btnDupAutoSelect" class="secondary-btn" data-i18n="btnDupAutoSelect"></button>
+            <button id="btnDupDelete" class="danger-btn" style="padding:9px 16px;font-size:12.5px;" data-i18n="btnDupDelete"></button>
+          </div>
+        </div>
+
+        <div id="dupResultsWrap" style="display:none;">
+          <div class="card" style="margin-bottom:14px;">
+            <div class="section-title" style="margin-bottom:10px;">
+              <span data-i18n="dupFoldersTitle"></span>
+              <span id="dupFoldersCount" style="color:#fcd34d;font-size:13px;"></span>
+            </div>
+            <div id="dupFoldersList" class="timeline-list" style="max-height:240px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-title" style="margin-bottom:10px;">
+              <span data-i18n="dupFilesTitle"></span>
+              <span id="dupFilesCount" style="color:#6ee7b7;font-size:13px;"></span>
+            </div>
+            <div id="dupFilesList" class="timeline-list" style="max-height:260px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NETWORK DATA USAGE TAB -->
+      <section id="tab-network" class="tab-panel">
+        <div class="section-head" style="margin-bottom:14px;">
+          <div>
+            <div class="section-title" style="font-size:18px;" data-i18n="netTitle"></div>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;" data-i18n="netSubtitle"></div>
+          </div>
+          <button id="btnNetReset" class="pill-btn" data-i18n="btnNetReset"></button>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric-card">
+            <div class="metric-top"><span data-i18n="netActiveLabel"></span><span>📡</span></div>
+            <div id="netActiveSource" class="metric-val" style="font-size:15px;">...</div>
+            <div id="netLiveSpeed" style="font-size:11.5px;color:#6ee7b7;margin-top:4px;direction:ltr;">↓ 0 KB/s • ↑ 0 KB/s</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-top"><span data-i18n="netTodayLabel"></span><span>📅</span></div>
+            <div id="netTodayVal" class="metric-val">0 MB</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-top"><span data-i18n="netAllTimeLabel"></span><span>📊</span></div>
+            <div id="netAllTimeVal" class="metric-val">0 MB</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" style="margin-bottom:10px;" data-i18n="netSourcesTitle"></div>
+          <div id="netSourcesList" class="timeline-list" style="max-height:360px;"></div>
+        </div>
+      </section>
+
+      <!-- DISKS, PARTITIONS & WINDOWS RESCUE CD TAB -->
+      <section id="tab-disks" class="tab-panel">
+        <div class="section-head" style="margin-bottom:14px;">
+          <div>
+            <div class="section-title" style="font-size:18px;" data-i18n="disksTitle"></div>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;" data-i18n="disksSubtitle"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btnDisksRefresh" class="secondary-btn" data-i18n="btnDisksRefresh"></button>
+            <button id="btnOpenDiskMgmt" class="pill-btn" data-i18n="btnOpenDiskMgmt"></button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <div class="section-title" style="margin-bottom:10px;" data-i18n="disksPhysicalTitle"></div>
+          <div id="physicalDisksList" class="timeline-list" style="max-height:170px;"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <div class="section-title" style="margin-bottom:10px;" data-i18n="disksVolumesTitle"></div>
+          <div id="volumesList" class="timeline-list" style="max-height:220px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" style="margin-bottom:10px;" data-i18n="rescueTitle"></div>
+          <div class="speedup-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px;">
+            <button class="secondary-btn rescue-btn" data-rescue="deep_sfc_dism" data-i18n="rescueDeep"></button>
+            <button class="secondary-btn rescue-btn" data-rescue="bcd_check" data-i18n="rescueBcd"></button>
+            <button class="secondary-btn rescue-btn" data-rescue="restore_point" data-i18n="rescueRestore"></button>
+            <button class="secondary-btn rescue-btn" data-rescue="store_repair" data-i18n="rescueStore"></button>
+            <button class="secondary-btn rescue-btn" data-rescue="restart_explorer" data-i18n="rescueExplorer"></button>
+            <button class="secondary-btn rescue-btn" data-rescue="battery_report" data-i18n="rescueBatReport"></button>
+          </div>
+          <div style="margin-bottom:10px;">
+            <button class="danger-btn rescue-btn" data-rescue="winre_reboot" style="padding:8px 14px;" data-i18n="rescueWinre"></button>
+          </div>
+          <div id="rescueConsole" class="console-box">Windows Rescue Toolkit ready.</div>
+        </div>
+      </section>
+
+      <!-- CONTROL CENTER TAB (GROUPS 1, 2, 4, 6) -->
+      <section id="tab-control" class="tab-panel">
+        <div class="section-head">
+          <div>
+            <div class="section-title" style="font-size:16.5px;" data-i18n="ctrlTitle"></div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;" data-i18n="ctrlSubtitle"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px;">
+          <div class="speedup-grid">
+            <button id="btnGameMode" class="primary-btn" data-i18n="btnGameMode"></button>
+            <button id="btnCaffeine" class="secondary-btn" data-i18n="btnCaffeine"></button>
+            <button id="btnNightLight" class="secondary-btn" data-i18n="btnNightLight"></button>
+            <button id="btnExportReport" class="secondary-btn" data-i18n="btnExportReport"></button>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="section-head" style="margin-bottom:8px;">
+              <div class="section-title" data-i18n="brightnessTitle"></div>
+              <span id="brightnessVal" style="font-weight:800;color:#6ee7b7;">--%</span>
+            </div>
+            <input id="brightnessSlider" type="range" min="10" max="100" value="70" />
+          </div>
+          <div class="card">
+            <div class="section-head" style="margin-bottom:8px;">
+              <div class="section-title" data-i18n="timerTitle"></div>
+              <span id="powerTimerStatus" style="font-size:11px;color:#fcd34d;font-weight:700;"></span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <input id="timerMins" type="number" min="1" max="720" value="30" class="text-input" style="width:72px;flex:none;" />
+              <button id="btnTimerSleep" class="secondary-btn">Sleep</button>
+              <button id="btnTimerShutdown" class="secondary-btn">Shutdown</button>
+              <button id="btnTimerCancel" class="danger-btn" style="display:none;">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px;">
+          <div class="section-head">
+            <div class="section-title" data-i18n="dnsPingTitle"></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button id="btnPingTest" class="primary-btn">Ping & Speed</button>
+              <button class="secondary-btn dns-btn" data-dns="cloudflare">Cloudflare 1.1.1.1</button>
+              <button class="secondary-btn dns-btn" data-dns="google">Google 8.8.8.8</button>
+              <button class="pill-btn dns-btn" data-dns="auto">Auto DNS</button>
+            </div>
+          </div>
+          <div id="pingResultBox" style="font-size:12px;color:#6ee7b7;font-weight:700;"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px;">
+          <div class="section-head">
+            <div class="section-title" data-i18n="drainTitle"></div>
+            <button id="btnInspectDrain" class="secondary-btn">Inspect Now</button>
+          </div>
+          <div id="drainConsole" class="console-box" style="max-height:110px;">Click Inspect Now to check active wake-locks & battery drain blockers.</div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="section-head">
+              <div class="section-title" data-i18n="startupTitle"></div>
+              <button id="btnLoadStartup" class="pill-btn">Refresh</button>
+            </div>
+            <div id="startupList" class="timeline-list" style="max-height:200px;"></div>
+          </div>
+          <div class="card">
+            <div class="section-head">
+              <div class="section-title" data-i18n="servicesTitle"></div>
+              <button id="btnLoadServices" class="pill-btn">Refresh</button>
+            </div>
+            <div id="servicesList" class="timeline-list" style="max-height:200px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DIAGNOSTICS & SECURITY TAB (GROUPS 3 & 6) -->
+      <section id="tab-diagnostics" class="tab-panel">
+        <div class="section-head">
+          <div>
+            <div class="section-title" style="font-size:16.5px;" data-i18n="diagTitle"></div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;" data-i18n="diagSubtitle"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px;">
+          <div class="section-head">
+            <div class="section-title" data-i18n="hwFixTitle"></div>
+          </div>
+          <div class="speedup-grid">
+            <button class="secondary-btn hwfix-btn" data-hw="audio">🔊 Audio Fix</button>
+            <button class="secondary-btn hwfix-btn" data-hw="bluetooth">📶 Bluetooth Fix</button>
+            <button class="secondary-btn hwfix-btn" data-hw="wifi">📡 Wi-Fi Reset</button>
+            <button class="secondary-btn hwfix-btn" data-hw="printer">🖨️ Printer Fix</button>
+            <button class="secondary-btn hwfix-btn" data-hw="usb">🔌 USB Rescan</button>
+            <button class="primary-btn hwfix-btn" data-hw="gpu_reset">🖥️ GPU Driver Reset</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px;">
+          <div class="section-head">
+            <div class="section-title" data-i18n="bsodTitle"></div>
+            <button id="btnAnalyzeBsod" class="secondary-btn">Analyze Crashes</button>
+          </div>
+          <div id="bsodList" class="timeline-list" style="max-height:190px;"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px;">
+          <div class="section-head">
+            <div class="section-title" data-i18n="defenderTitle"></div>
+            <div style="display:flex;gap:7px;">
+              <button id="btnDefUpdate" class="secondary-btn">Update Definitions</button>
+              <button id="btnDefScan" class="primary-btn">Quick Antivirus Scan</button>
+            </div>
+          </div>
+          <div id="defenderConsole" class="console-box" style="max-height:90px;">Windows Defender ready.</div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <div class="section-title" data-i18n="uninstTitle"></div>
+            <div style="display:flex;gap:7px;align-items:center;">
+              <input id="uninstSearch" class="text-input" placeholder="Search apps..." style="width:180px;flex:none;" />
+              <button id="btnLoadApps" class="pill-btn">Load Apps</button>
+            </div>
+          </div>
+          <div id="uninstList" class="timeline-list" style="max-height:200px;"></div>
+        </div>
+      </section>
+
+      <!-- WINDOWS & UPDATE REPAIR TAB -->
+      <section id="tab-repair" class="tab-panel">
+        <div class="section-head" style="margin-bottom:14px;">
+          <div>
+            <div class="section-title" style="font-size:18px;" data-i18n="repairTitle"></div>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;" data-i18n="repairSubtitle"></div>
+          </div>
+        </div>
+
+        <div class="repair-grid">
+          <div class="repair-card">
+            <div>
+              <div class="section-title" data-i18n="repSfcTitle"></div>
+              <div class="setting-desc" style="margin-top:4px;" data-i18n="repSfcDesc"></div>
+            </div>
+            <button class="secondary-btn" data-repair="sfc" data-i18n="btnRunTool"></button>
+          </div>
+          <div class="repair-card">
+            <div>
+              <div class="section-title" data-i18n="repDismTitle"></div>
+              <div class="setting-desc" style="margin-top:4px;" data-i18n="repDismDesc"></div>
+            </div>
+            <button class="secondary-btn" data-repair="dism" data-i18n="btnRunTool"></button>
+          </div>
+          <div class="repair-card">
+            <div>
+              <div class="section-title" data-i18n="repWuTitle"></div>
+              <div class="setting-desc" style="margin-top:4px;" data-i18n="repWuDesc"></div>
+            </div>
+            <button class="secondary-btn" data-repair="wu_repair" data-i18n="btnRunTool"></button>
+          </div>
+          <div class="repair-card">
+            <div>
+              <div class="section-title" data-i18n="repDiskTitle"></div>
+              <div class="setting-desc" style="margin-top:4px;" data-i18n="repDiskDesc"></div>
+            </div>
+            <button class="secondary-btn" data-repair="chkdsk_scan" data-i18n="btnRunTool"></button>
+          </div>
+          <div class="repair-card" style="grid-column: 1 / -1;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+              <div>
+                <div class="section-title" data-i18n="repNetTitle"></div>
+                <div class="setting-desc" style="margin-top:4px;" data-i18n="repNetDesc"></div>
+              </div>
+              <button class="secondary-btn" data-repair="network_reset" data-i18n="btnRunTool"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" style="margin-bottom:8px;" data-i18n="repairLogTitle"></div>
+          <div id="repairConsole" class="console-box">Ready. Select a repair tool above to run with administrator privileges.</div>
+        </div>
+      </section>
+
+      <!-- APPS & DRIVERS UPDATES TAB -->
+      <section id="tab-updates" class="tab-panel">
+        <div class="section-head" style="margin-bottom:14px;">
+          <div>
+            <div class="section-title" style="font-size:18px;" data-i18n="updatesTitle"></div>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;" data-i18n="updatesSubtitle"></div>
+          </div>
+        </div>
+
+        <!-- Driver Updates (PROMINENT AT TOP!) -->
+        <div class="card" style="margin-bottom:14px;">
+          <div class="section-head">
+            <div class="section-title" data-i18n="driversTitle"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btnScanDrivers" class="secondary-btn" data-i18n="btnScanDrivers"></button>
+              <button id="btnInstallAllDrivers" class="primary-btn" style="width:auto;padding:9px 16px;display:none;" data-i18n="btnInstallAllDrivers"></button>
+              <button id="btnOpenWinDrivers" class="pill-btn" data-i18n="btnOpenWinDrivers"></button>
+            </div>
+          </div>
+          <div id="driversPendingBox" style="margin-bottom:12px;"></div>
+          <div class="section-title" style="font-size:13px;margin-bottom:8px;color:var(--text-muted);" data-i18n="installedDriversTitle"></div>
+          <div id="driversInstalledList" class="update-list" style="max-height:200px;"></div>
+        </div>
+
+        <!-- App Updates (winget) -->
+        <div class="card">
+          <div class="section-head">
+            <div class="section-title" data-i18n="appsUpdTitle"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btnScanApps" class="secondary-btn" data-i18n="btnScanApps"></button>
+              <button id="btnUpgradeAll" class="primary-btn" style="width:auto;padding:9px 16px;display:none;" data-i18n="btnUpgradeAll"></button>
+            </div>
+          </div>
+          <div id="appsUpdList" class="update-list">
+            <div style="font-size:12.5px;color:var(--text-muted);padding:10px 0;" data-i18n="appsEmpty"></div>
+          </div>
+          <div id="updatesConsole" class="console-box" style="margin-top:12px;max-height:110px;display:none;"></div>
+        </div>
+      </section>
+
+      <!-- WIDGETS HUB TAB (10 LIQUID GLASS WIDGETS) -->
+      <section id="tab-widgets" class="tab-panel">
+        <div class="section-head" style="margin-bottom:14px;">
+          <div>
+            <div class="section-title" style="font-size:18px;" data-i18n="widgetsHubTitle"></div>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;" data-i18n="widgetsHubSubtitle"></div>
+          </div>
+          <button id="btnHideAllWidgets" class="danger-btn" style="padding:8px 14px;" data-i18n="btnHideAllWidgets"></button>
+        </div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+            <div style="font-size:13.5px;font-weight:700;">
+              <span data-i18n="widgetsOpacityLabel"></span>:
+              <span id="hubOpacityVal" style="color:#6ee7b7;">94%</span>
+            </div>
+            <input id="hubOpacitySlider" type="range" min="30" max="100" value="94" style="width:240px;" />
+          </div>
+        </div>
+
+        <div id="widgetsGalleryGrid" class="widgets-gallery-grid"></div>
+      </section>
+
+      <!-- COMPATIBILITY TAB -->
+      <section id="tab-compat" class="tab-panel">
+        <div class="section-head" style="margin-bottom:16px;">
+          <div>
+            <div class="section-title" style="font-size:18px;" data-i18n="compatTitle">فحص توافق اللاب توب</div>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;" data-i18n="compatSubtitle"></div>
+          </div>
+          <button id="btnRescan" class="secondary-btn" data-i18n="rescanBtn">إعادة الفحص الآن</button>
+        </div>
+
+        <div id="verdictBanner" class="verdict-banner">
+          <div id="verdictTitle" class="verdict-title">...</div>
+          <div id="verdictDesc" class="verdict-desc">...</div>
+          <div id="verdictActionWrap" style="display:none;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button id="btnAutoInstallDriver" class="primary-btn" style="width:auto;padding:10px 18px;" data-i18n="autoInstallDriverBtn"></button>
+            <button id="btnDownloadDriver" class="secondary-btn" data-i18n="downloadDriverBtn"></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="specs-grid">
+            <div class="spec-item">
+              <div class="spec-label" data-i18n="specManufacturer">الشركة المصنّعة</div>
+              <div id="specMfg" class="spec-value">--</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-label" data-i18n="specModel">موديل الجهاز</div>
+              <div id="specModel" class="spec-value">--</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-label" data-i18n="specBios">إصدار الـ BIOS</div>
+              <div id="specBios" class="spec-value">--</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-label" data-i18n="specBattery">البطارية</div>
+              <div id="specBattery" class="spec-value">--</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-label" data-i18n="specBackend">محرك التحكم</div>
+              <div id="specBackend" class="spec-value">--</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-label" data-i18n="specBiosCfg">إعداد BIOS الحالي</div>
+              <div id="specBiosCfg" class="spec-value">--</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS & UPDATES TAB -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="settings-stack">
+          <div class="card">
+            <div class="section-title" style="margin-bottom:8px;" data-i18n="widgetSection">ويدجيت سطح المكتب</div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-name" data-i18n="showWidgetLabel">إظهار ويدجيت الديسك توب</div>
+                <div class="setting-desc" data-i18n="showWidgetDesc"></div>
+              </div>
+              <label class="switch">
+                <input id="setShowWidget" type="checkbox" />
+                <span class="slider-toggle"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-name" data-i18n="alwaysOnTopLabel">إبقاء الويدجيت فوق النوافذ</div>
+                <div class="setting-desc" data-i18n="alwaysOnTopDesc"></div>
+              </div>
+              <label class="switch">
+                <input id="setAlwaysOnTop" type="checkbox" />
+                <span class="slider-toggle"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div style="flex:1;">
+                <div class="setting-name" data-i18n="opacityLabel">شفافية الويدجيت</div>
+              </div>
+              <input id="setOpacity" type="range" min="50" max="100" value="95" style="width:160px;" />
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-name" data-i18n="prayerCityLabel">مدينة مواقيت الصلاة</div>
+                <div class="setting-desc" data-i18n="prayerCityDesc"></div>
+              </div>
+              <select id="setPrayerCity" class="text-input" style="width:160px;flex:none;">
+                <option value="cairo">Cairo / القاهرة</option>
+                <option value="giza">Giza / الجيزة</option>
+                <option value="alexandria">Alexandria / الإسكندرية</option>
+                <option value="mansoura">Mansoura / المنصورة</option>
+                <option value="aswan">Aswan / أسوان</option>
+                <option value="riyadh">Riyadh / الرياض</option>
+                <option value="makkah">Makkah / مكة</option>
+                <option value="dubai">Dubai / دبي</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title" style="margin-bottom:8px;" data-i18n="systemSection">النظام والتنبيهات</div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-name" data-i18n="startupLabel">التشغيل التلقائي مع الويندوز</div>
+                <div class="setting-desc" data-i18n="startupDesc"></div>
+              </div>
+              <label class="switch">
+                <input id="setStartup" type="checkbox" />
+                <span class="slider-toggle"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-name" data-i18n="trayLabel">تصغير إلى شريط المهام عند الإغلاق</div>
+                <div class="setting-desc" data-i18n="trayDesc"></div>
+              </div>
+              <label class="switch">
+                <input id="setTray" type="checkbox" />
+                <span class="slider-toggle"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-name" data-i18n="notifLabel">تفعيل تنبيهات الويندوز الذكية</div>
+                <div class="setting-desc" data-i18n="notifDesc"></div>
+              </div>
+              <label class="switch">
+                <input id="setNotif" type="checkbox" />
+                <span class="slider-toggle"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-name" data-i18n="themeLabel">ثيم Liquid Glass</div>
+              </div>
+              <select id="setTheme" class="text-input" style="width:165px;flex:none;">
+                <option value="emerald">Emerald Glass</option>
+                <option value="blue">Midnight Blue</option>
+                <option value="amber">Amber Gold</option>
+                <option value="purple">Obsidian Purple</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div><div class="setting-name" data-i18n="prayerAlertLabel"></div></div>
+              <label class="switch"><input id="setPrayerAlert" type="checkbox" /><span class="slider-toggle"></span></label>
+            </div>
+            <div class="setting-row">
+              <div><div class="setting-name" data-i18n="tempAlertLabel"></div></div>
+              <label class="switch"><input id="setTempAlert" type="checkbox" /><span class="slider-toggle"></span></label>
+            </div>
+            <div class="setting-row">
+              <div><div class="setting-name" data-i18n="backupTitle"></div></div>
+              <div style="display:flex;gap:7px;">
+                <button id="btnBackupSettings" class="secondary-btn">Export JSON</button>
+                <button id="btnRestoreSettings" class="pill-btn">Import JSON</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title" style="margin-bottom:10px;" data-i18n="updatesSection">التحديثات التلقائية</div>
+            <div class="update-bar">
+              <div>
+                <div style="font-size:13px;font-weight:700;">
+                  <span data-i18n="currentVersionLabel">الإصدار الحالي</span>:
+                  <span id="updateCurVer" style="color:#6ee7b7;">v1.0.0</span>
+                </div>
+                <div id="updateStatusText" style="font-size:12px;color:var(--text-muted);margin-top:4px;">...</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button id="btnCheckUpdates" class="secondary-btn" data-i18n="checkUpdatesBtn">التحقق من التحديثات</button>
+                <button id="btnInstallUpdate" class="primary-btn" style="display:none;width:auto;" data-i18n="installUpdateBtn"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="tasksDropdown" class="tasks-dropdown">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:12.5px;" data-i18n="tasksDropdownTitle"></strong>
+      <button id="btnCloseTasksMenu" class="w-icon-btn">✕</button>
+    </div>
+    <div id="tasksDropdownList" class="timeline-list" style="max-height:240px;"></div>
+  </div>
+
+  <!-- Ctrl+K Command Palette -->
+  <div id="cmdOverlay" class="cmd-overlay">
+    <div class="cmd-box">
+      <input id="cmdInput" class="cmd-input" placeholder="Search commands, tabs, repairs... (Esc to close)" />
+      <div id="cmdList" class="cmd-list"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+  <script src="maintenance-ui.js"></script>
+  <script src="powertools-ui.js"></script>
+</body>
+</html>

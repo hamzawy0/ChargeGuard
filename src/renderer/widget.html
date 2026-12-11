@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChargeGuard Widget</title>
+  <link rel="stylesheet" href="widget.css" />
+</head>
+<body>
+  <div id="widgetCard" class="widget-card">
+    <div class="liquid-sheen"></div>
+    <div class="widget-top">
+      <div class="w-brand">
+        <span class="w-dot" id="wDot"></span>
+        <span class="w-title" id="wTitle">ChargeGuard</span>
+        <span id="wTopPill" class="w-temp-pill" style="display:none;"></span>
+      </div>
+      <div class="w-actions">
+        <button id="wPin" class="w-icon-btn" title="Pin Always on Top">📌</button>
+        <button id="wOpen" class="w-icon-btn" title="Open App">↗</button>
+        <button id="wHide" class="w-icon-btn" title="Hide">✕</button>
+      </div>
+    </div>
+
+    <div id="widgetContent" class="widget-content"></div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="widget.js"></script>
+</body>
+</html>
