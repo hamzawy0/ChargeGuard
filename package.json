@@ -1,7 +1,7 @@
 {
   "name": "chargeguard",
   "productName": "ChargeGuard",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Smart laptop battery charge limiter, hardware compatibility scanner, and desktop widget for Windows.",
   "main": "src/main/main.js",
   "author": "ChargeGuard",

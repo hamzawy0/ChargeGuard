@@ -3,6 +3,7 @@
   const byId = (id) => document.getElementById(id);
   let installedAppsCache = [];
   let caffeineOn = false;
+  let gameModeOn = false;
 
   const COMMANDS = [
     { key: 'game', label: '🎮 وضع الألعاب والأداء الأقصى (Game Mode)', run: () => byId('btnGameMode').click() },
@@ -59,6 +60,13 @@
     caffeineOn = Boolean(state.caffeineActive);
     const cafBtn = byId('btnCaffeine');
     if (cafBtn) cafBtn.classList.toggle('active', caffeineOn);
+
+    gameModeOn = Boolean(state.settings && state.settings.gameMode);
+    const gmBtn = byId('btnGameMode');
+    if (gmBtn) {
+      gmBtn.classList.toggle('active', gameModeOn);
+      gmBtn.textContent = gameModeOn ? t('btnGameModeOn') : t('btnGameMode');
+    }
 
     const statusEl = byId('powerTimerStatus');
     const cancelBtn = byId('btnTimerCancel');
@@ -193,9 +201,16 @@
     byId('btnGameMode').addEventListener('click', async () => {
       const b = byId('btnGameMode');
       b.disabled = true;
-      const r = await window.chargeGuard.activateGameMode();
+      const r = await window.chargeGuard.activateGameMode(!gameModeOn);
       b.disabled = false;
-      showToast(r && r.ok ? '🎮 Game Mode Active (High Perf + Turbo Fan + RAM Boost)!' : 'Failed', !(r && r.ok));
+      const isAr = !appState || !appState.settings || appState.settings.language === 'ar';
+      if (r && r.ok) {
+        showToast(r.gameMode
+          ? (isAr ? '🎮 تم تفعيل وضع الألعاب (أداء عالي + مروحة تيربو + رامات)!' : '🎮 Game Mode ON!')
+          : (isAr ? '⚖️ تم إيقاف وضع الألعاب والعودة للوضع المتوازن!' : '⚖️ Game Mode OFF — Restored Balanced!'));
+      } else {
+        showToast('Failed', true);
+      }
     });
     byId('btnCaffeine').addEventListener('click', async () => {
       await window.chargeGuard.toggleCaffeine(!caffeineOn);

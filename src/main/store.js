@@ -22,6 +22,7 @@ const DEFAULT_SETTINGS = {
   pollIntervalMs: 5000,
   prayerCity: 'cairo',
   fanMode: 'balanced',
+  gameMode: false,
   theme: 'emerald',
   prayerAlertEnabled: true,
   highTempAlertEnabled: true,

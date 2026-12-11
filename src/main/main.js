@@ -1006,24 +1006,41 @@ function registerIpc() {
     return { ok: true };
   });
 
-  ipcMain.handle('cg:pt-game-mode', async () => {
+  ipcMain.handle('cg:pt-game-mode', async (_, enable) => {
+    const next = typeof enable === 'boolean' ? enable : !Boolean(store.get('gameMode'));
     const cctk = currentCompatibility ? currentCompatibility.cctkPath : null;
-    await maint.setFanThermalMode('turbo', cctk);
-    await maint.runSpeedupAction('power_high').catch(() => {});
-    const ramRes = await maint.runSpeedupAction('clear_ram').catch(() => ({ output: '' }));
-    store.set({ fanMode: 'turbo', powerMode: 'high' });
-    if (historyStore) {
-      historyStore.addFixLog({
-        issueId: 'game_mode',
-        titleAr: 'تفعيل وضع الألعاب والأداء الأقصى (Game Mode)',
-        titleEn: 'Activated Game & Max Performance Mode',
-        detailAr: 'أداء عالي + مروحة تيربو + تحرير الرامات',
-        detailEn: 'High Performance + Turbo Fan + RAM Boost',
-        ok: true
-      });
+    if (next) {
+      await maint.setFanThermalMode('turbo', cctk);
+      await maint.runSpeedupAction('power_high').catch(() => {});
+      await maint.runSpeedupAction('clear_ram').catch(() => {});
+      store.set({ gameMode: true, fanMode: 'turbo', powerMode: 'high' });
+      if (historyStore) {
+        historyStore.addFixLog({
+          issueId: 'game_mode',
+          titleAr: 'تفعيل وضع الألعاب والأداء الأقصى (Game Mode)',
+          titleEn: 'Activated Game & Max Performance Mode',
+          detailAr: 'أداء عالي + مروحة تيربو + تحرير الرامات',
+          detailEn: 'High Performance + Turbo Fan + RAM Boost',
+          ok: true
+        });
+      }
+    } else {
+      await maint.setFanThermalMode('balanced', cctk);
+      await maint.runSpeedupAction('power_balanced').catch(() => {});
+      store.set({ gameMode: false, fanMode: 'balanced', powerMode: 'balanced' });
+      if (historyStore) {
+        historyStore.addFixLog({
+          issueId: 'game_mode_off',
+          titleAr: 'إيقاف وضع الألعاب والعودة للوضع المتوازن',
+          titleEn: 'Disabled Game Mode (Restored Balanced)',
+          detailAr: 'وضع طاقة متوازن + مروحة تلقائية',
+          detailEn: 'Balanced Power Plan + Optimized Fan',
+          ok: true
+        });
+      }
     }
     broadcastState();
-    return { ok: true, output: ramRes.output || 'Game Mode active!' };
+    return { ok: true, gameMode: next };
   });
 
   ipcMain.handle('cg:pt-startup-list', () => pt.getStartupApps());

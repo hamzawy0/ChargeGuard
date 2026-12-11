@@ -49,7 +49,7 @@ contextBridge.exposeInMainWorld('chargeGuard', {
   toggleCaffeine: (enable) => ipcRenderer.invoke('cg:pt-caffeine', enable),
   setPowerTimer: (action, minutes) => ipcRenderer.invoke('cg:pt-timer-set', { action, minutes }),
   cancelPowerTimer: () => ipcRenderer.invoke('cg:pt-timer-cancel'),
-  activateGameMode: () => ipcRenderer.invoke('cg:pt-game-mode'),
+  activateGameMode: (enable) => ipcRenderer.invoke('cg:pt-game-mode', enable),
   getStartupApps: () => ipcRenderer.invoke('cg:pt-startup-list'),
   toggleStartupApp: (payload) => ipcRenderer.invoke('cg:pt-startup-toggle', payload),
   analyzeCrashes: () => ipcRenderer.invoke('cg:pt-bsod-analyze'),
